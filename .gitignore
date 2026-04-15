@@ -36,6 +36,16 @@ config.otml
 /modules/otclientrc.lua
 /doc
 !.gitignore
+
+# Generated house/map images
+exported_images/house/*.png
+exported_images/map/*.png
+
+# Allow our specific server/client data files
+!data/things/772/Tibia.spr
+!data/things/772/Tibia.dat
+!data/things/772/items.otb
+!data/map.otbm
 otclient.map
 otclient.layout
 LOCALTODO

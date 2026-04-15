@@ -101,7 +101,9 @@ function prepareClient_action()
     g_logger.info("ONLY PARTS 2 AND 3 OF MAP:")
 	g_logger.debug("generateMap({2, 3}, 30)");
 	g_logger.info("")
-	
+
+	g_logger.info("Auto-starting house image generation...")
+	g_dispatcher.scheduleEvent(autoStartHouses, 1000)
 end
 
 function generateManager()
@@ -317,6 +319,18 @@ function generateHouses(shadowPercent, doPartialLoading)
 
 	g_dispatcher.scheduleEvent(mapLoadManager, 100)
 end
+
+function autoStartHouses()
+	generateHouses(30, true)
+end
+
+function autoStartPrepare()
+	g_logger.info("Auto-starting: prepareClient(772, ...)")
+	prepareClient(772, '/things/772/items.otb', '/map.otbm', 8, 5)
+end
+
+-- Auto-start on launch
+g_dispatcher.scheduleEvent(autoStartPrepare, 3000)
 
 function saveMinimap(path)
 	g_map.setMinXToLoad(0)
