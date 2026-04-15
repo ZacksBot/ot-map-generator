@@ -357,11 +357,11 @@ void Map::drawHouse(uint32 houseId, int houseImageMarginSize)
 	int maxX = 0;
 	int minY = 99999;
 	int maxY = 0;
-	std::set<short> floors;
+	std::map<short, int> floorTileCount;
 
 	for (const auto& tile : house->getTiles()) {
 		Position pos = tile->getPosition();
-		floors.insert(pos.z);
+		floorTileCount[pos.z]++;
 
 		if (pos.x < minX)
 			minX = pos.x;
@@ -382,15 +382,26 @@ void Map::drawHouse(uint32 houseId, int houseImageMarginSize)
 		return;
 	}
 
+	// Pick a single primary floor: prefer ground floor (z=7), otherwise use
+	// the floor that has the most tiles.
+	short primaryFloor = 7;
+	if (floorTileCount.find(primaryFloor) == floorTileCount.end()) {
+		int maxTiles = 0;
+		for (const auto& entry : floorTileCount) {
+			if (entry.second > maxTiles) {
+				maxTiles = entry.second;
+				primaryFloor = entry.first;
+			}
+		}
+	}
+
 	int sx = minX - ((imageSize - (maxX - minX)) / 2);
 	int sy = minY - ((imageSize - (maxY - minY)) / 2);
-	std::cout << "Generate house ID: " << houseId << ", size: " << imageSize << std::endl;
+	std::cout << "Generate house ID: " << houseId << ", floor: " << primaryFloor << ", size: " << imageSize << std::endl;
 
-	for (auto floor : floors) {
-		std::stringstream path;
-		path << "exported_images/house/"<< houseId << "_" << floor << ".png";
-		drawMap(path.str(), sx, sy, floor, imageSize, houseId);
-	}
+	std::stringstream path;
+	path << "exported_images/house/" << houseId << ".png";
+	drawMap(path.str(), sx, sy, primaryFloor, imageSize, houseId);
 }
 
 void Map::loadOtbm(const std::string& fileName)
